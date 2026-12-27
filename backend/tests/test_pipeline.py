@@ -10,7 +10,7 @@ sys.path.insert(0, str(BACKEND_ROOT))
 
 from core.pipeline_runner import PipelineError, PipelineRunner
 
-SCRIPT = BACKEND_ROOT / "core" / "scripts" / "run_factory.py"
+SCRIPT = BACKEND_ROOT / "core" / "scripts" / "pipeline_entry.py"
 
 
 def _make_template(workspace: Path) -> str:

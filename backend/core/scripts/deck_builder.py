@@ -137,8 +137,8 @@ def _table_slide(prs, d: dict):
         for c in range(len(table.columns)):
             val = row[c] if c < len(row) else ""
             cell = table.cell(r, c)
-            set_text(cell.text_frame, [str(val)], size=font,
-                     bold=bool(is_total))
+            set_text(cell.text_frame,
+                     [(str(val), dict(size=font, bold=bool(is_total)))])
             cell.fill.solid()
             cell.fill.fore_color.rgb = C.bg_white if r % 2 else C.bg_grey
     _note(slide, d)
