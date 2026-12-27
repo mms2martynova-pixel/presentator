@@ -64,7 +64,7 @@ class PipelineRunner:
         workspace = self.create_workspace(task_id)
         config_path = self.write_config(task_id, config)
         script_path = Path(
-            script or os.getenv("PRES_RUN_FACTORY_SCRIPT", "core/scripts/run_factory.py")
+            script or os.getenv("PRES_RUN_FACTORY_SCRIPT", "core/scripts/pipeline_entry.py")
         )
         if not script_path.exists():
             raise PipelineError(f"Скрипт пайплайна не найден: {script_path}")
