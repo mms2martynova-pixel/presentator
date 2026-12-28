@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 import { getBrandProfileForTemplate } from '../brandProfilesApi.js'
-import { ROSVODOKANAL_COLORS } from './pptxBuilder.js'
+import { KOMKPA_RVK_COLORS, ROSVODOKANAL_COLORS } from './pptxBuilder.js'
 import { supabase } from './supabase.js'
 
 // Лёгкий QA-модуль: проверяет готовый PPTX на соответствие бренду.
@@ -58,6 +58,9 @@ async function resolvePalette(task) {
   const neutrals = ['FFFFFF', '000000']
   if (templateId === 'rosvodokanal') {
     return [...Object.values(ROSVODOKANAL_COLORS), ...neutrals]
+  }
+  if (templateId === 'komkpa_rvk') {
+    return [...Object.values(KOMKPA_RVK_COLORS), ...neutrals]
   }
   if (!templateId) return null
   try {

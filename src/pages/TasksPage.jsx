@@ -16,6 +16,7 @@ const STATUS_FILTERS = [
 const BUILT_IN_TEMPLATE_NAMES = Object.fromEntries([
   ...getThemes().map((theme) => [theme.key, theme.name]),
   ['rosvodokanal', 'Росводоканал'],
+  ['komkpa_rvk', 'КомКпА ИК РВК'],
 ])
 
 function getAppliedTemplateName(task, templates) {

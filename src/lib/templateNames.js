@@ -3,6 +3,7 @@ import { getThemes } from './pptxBuilder.js'
 const BUILT_IN_TEMPLATE_NAMES = Object.fromEntries([
   ...getThemes().map((theme) => [theme.key, theme.name]),
   ['rosvodokanal', 'Росводоканал'],
+  ['komkpa_rvk', 'КомКпА ИК РВК'],
 ])
 
 export function getAppliedTemplateName(task, templates) {

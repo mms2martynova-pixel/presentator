@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import TemplateFormDialog from '../components/TemplateFormDialog.jsx'
 import { useAuth } from '../AuthContext.jsx'
 import { formatDate } from '../labels.js'
-import { deleteTemplate, installReferenceTemplate, listTemplates } from '../templatesApi.js'
+import { deleteTemplate, installCommitteeReferenceTemplate, installReferenceTemplate, listTemplates } from '../templatesApi.js'
 import {
   deleteBrandProfile,
   downloadProfileJson,
@@ -64,6 +64,20 @@ export default function CorporateTemplatesPage() {
     }
   }
 
+  const installCommitteeReference = async () => {
+    setInstalling(true)
+    setError('')
+    try {
+      const created = await installCommitteeReferenceTemplate()
+      setCreating(false)
+      navigate(`/corporate-templates/${created.id}`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setInstalling(false)
+    }
+  }
+
   const removeProfile = async (profile) => {
     if (!window.confirm(`Удалить профиль бренда «${profile.brand_name}»?`)) return
     try {
@@ -101,6 +115,14 @@ export default function CorporateTemplatesPage() {
               disabled={installing}
             >
               {installing ? 'Добавляем эталон…' : 'Установить «Росводоканал»'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={installCommitteeReference}
+              disabled={installing}
+            >
+              {installing ? 'Добавляем эталон…' : 'Установить «КомКпА ИК РВК»'}
             </button>
             <Link to="/brand-import" className="btn btn-ghost">Импорт брендбука (PDF)</Link>
             <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>

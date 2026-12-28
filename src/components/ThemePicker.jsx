@@ -98,6 +98,19 @@ export default function ThemePicker({ value, onChange }) {
           <span className="palette-name">Росводоканал</span>
           <span className="palette-desc">Фирменный стиль: логотип, волна, палитра Pantone</span>
         </button>
+        <button
+          type="button"
+          className={`palette-card ${value.templateId === 'komkpa_rvk' ? 'palette-card-active' : ''}`}
+          onClick={() => onChange({ templateId: 'komkpa_rvk', templateVersionId: null })}
+        >
+          <div className="palette-swatches">
+            {['1074B9', 'FFFFFF', '243870'].map((color, i) => (
+              <span key={i} className="palette-dot" style={{ background: `#${color}` }} />
+            ))}
+          </div>
+          <span className="palette-name">КомКпА ИК РВК</span>
+          <span className="palette-desc">Эталон комитета: палитра РВК, Arial, логотип из шаблона</span>
+        </button>
       </div>
       {reviewProfile && (
         <p className="brand-warning">Профиль бренда требует проверки</p>

@@ -12,6 +12,10 @@ const BRAND_ASSET_PATHS = {
   logoHorizontal: '/assets/rosvodokanal/logo_horizontal.png',
   wave: '/assets/rosvodokanal/wave.png',
 }
+const KOMKPA_BRAND_ASSET_PATHS = {
+  logoVertical: '/assets/komkpa/image2.png',
+  logoHorizontal: '/assets/komkpa/image4.png',
+}
 
 async function loadImageData(path) {
   const response = await fetch(path)
@@ -27,6 +31,13 @@ async function loadBrandAssets() {
     Object.values(BRAND_ASSET_PATHS).map(loadImageData),
   )
   return { logoVertical, logoHorizontal, wave }
+}
+
+async function loadKomkpaBrandAssets() {
+  const [logoVertical, logoHorizontal] = await Promise.all(
+    Object.values(KOMKPA_BRAND_ASSET_PATHS).map(loadImageData),
+  )
+  return { logoVertical, logoHorizontal, wave: null }
 }
 
 function rgb(arr) {
@@ -349,7 +360,9 @@ export async function buildPdf(title, slides, presentationTheme) {
   const theme = { colors, font: 'DejaVuSans' }
   const brandAssets = presentationTheme.brandId === 'rosvodokanal'
     ? await loadBrandAssets()
-    : mapProfileAssets(presentationTheme.brandAssets)
+    : presentationTheme.brandId === 'komkpa_rvk'
+      ? await loadKomkpaBrandAssets()
+      : mapProfileAssets(presentationTheme.brandAssets)
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [SLIDE_W, SLIDE_H] })
   await loadFont(doc, '/fonts/DejaVuSans.ttf', 'DejaVuSans.ttf', 'normal')
   await loadFont(doc, '/fonts/DejaVuSans-Bold.ttf', 'DejaVuSans-Bold.ttf', 'bold')

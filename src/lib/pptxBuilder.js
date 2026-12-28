@@ -67,7 +67,22 @@ async function loadPublicImage(path) {
   return `data:image/png;base64,${btoa(binary)}`
 }
 
+const KOMKPA_ASSET_PATHS = {
+  logoVertical: '/assets/komkpa/image2.png',
+  logoHorizontal: '/assets/komkpa/image4.png',
+}
+
 async function enrichBrandTheme(theme) {
+  if (theme.brandId === 'komkpa_rvk') {
+    const [logoVertical, logoHorizontal] = await Promise.all(
+      Object.values(KOMKPA_ASSET_PATHS).map(loadPublicImage),
+    )
+    return {
+      ...theme,
+      colors: KOMKPA_RVK_COLORS,
+      brandAssets: { logoVertical, logoHorizontal, wave: null },
+    }
+  }
   if (theme.brandId !== 'rosvodokanal') return theme
   const [logoVertical, logoHorizontal, wave] = await Promise.all(
     Object.values(ROSVODOKANAL_ASSET_PATHS).map(loadPublicImage),
@@ -110,6 +125,32 @@ function defineRosvodokanalMasters(pres, theme) {
     ],
   })
   return { cover: 'RosvodokanalCover', content: 'RosvodokanalContent', closing: 'RosvodokanalClosing' }
+}
+
+function defineKomkpaMasters(pres, theme) {
+  const { logoVertical, logoHorizontal } = theme.brandAssets
+  pres.defineSlideMaster({
+    title: 'KomkpaCover',
+    background: { color: theme.colors.dark },
+    objects: [
+      ...(logoVertical ? [{ image: { data: logoVertical, x: 5.62, y: 1.4, w: 2.1, h: 1.5 } }] : []),
+    ],
+  })
+  pres.defineSlideMaster({
+    title: 'KomkpaContent',
+    background: { color: theme.colors.light },
+    objects: [
+      ...(logoHorizontal ? [{ image: { data: logoHorizontal, x: 11.5, y: 0.26, w: 1.4, h: 0.6 } }] : []),
+    ],
+  })
+  pres.defineSlideMaster({
+    title: 'KomkpaClosing',
+    background: { color: theme.colors.light },
+    objects: [
+      ...(logoVertical ? [{ image: { data: logoVertical, x: 5.72, y: 1.7, w: 1.9, h: 1.35 } }] : []),
+    ],
+  })
+  return { cover: 'KomkpaCover', content: 'KomkpaContent', closing: 'KomkpaClosing' }
 }
 
 export function getThemeByKey(key) {
@@ -215,9 +256,11 @@ export async function buildPptx(title, slides, theme) {
   //const brandMasters = theme.brandAssets ? defineRosvodokanalMasters(pres, theme) : null
   const brandMasters = theme.brandId === 'rosvodokanal' && theme.brandAssets
     ? defineRosvodokanalMasters(pres, theme)
-    : theme.brandAssets && !theme.masterImages && !theme.masterShapes
-      ? defineProfileMasters(pres, theme)
-      : null
+    : theme.brandId === 'komkpa_rvk' && theme.brandAssets
+      ? defineKomkpaMasters(pres, theme)
+      : theme.brandAssets && !theme.masterImages && !theme.masterShapes
+        ? defineProfileMasters(pres, theme)
+        : null
   const titleFontSize = theme.titleFontSize ?? 36
   const headingFontSize = theme.headingFontSize ?? 26
   const layouts = theme.layouts ?? []
