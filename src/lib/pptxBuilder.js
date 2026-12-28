@@ -48,6 +48,16 @@ export const ROSVODOKANAL_COLORS = {
   text: '243970',
 }
 
+export const KOMKPA_RVK_COLORS = {
+  primary: '1074B9',
+  dark: '243870',
+  light: 'FFFFFF',
+  accent: 'EA222C',
+  secondary: '8EB3E3',
+  muted: 'D2D2D2',
+  text: '243870',
+}
+
 async function loadPublicImage(path) {
   const response = await fetch(path)
   if (!response.ok) throw new Error(`Не удалось загрузить ассет шаблона: ${path}`)

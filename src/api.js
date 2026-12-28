@@ -1,9 +1,10 @@
 import { supabase } from './lib/supabase.js'
 import { buildOutline } from './lib/content.js'
-import { buildPptx, getThemeByKey, ROSVODOKANAL_COLORS } from './lib/pptxBuilder.js'
+import { buildPptx, getThemeByKey, KOMKPA_RVK_COLORS, ROSVODOKANAL_COLORS } from './lib/pptxBuilder.js'
 import { buildPdf } from './lib/pdfBuilder.js'
 import { saveBlob } from './lib/saveBlob.js'
 import { getVersionTheme } from './templatesApi.js'
+import { parseTemplateFile } from './lib/pptxTemplate.js'
 import { downloadBrandAsset, getBrandProfile, getBrandProfileForTemplate } from './brandProfilesApi.js'
 
 export class ApiError extends Error {
@@ -203,6 +204,18 @@ function profileToTheme(profile, baseTheme) {
 }
 
 async function resolveTheme(req, visualAdvisor) {
+  if (req.template_id === 'komkpa_rvk') {
+    const response = await fetch('/assets/komkpa_template.pptx')
+    if (!response.ok) throw new ApiError('Не удалось загрузить шаблон КомКпА ИК РВК', 500)
+    const theme = await parseTemplateFile(await response.blob())
+    return {
+      ...theme,
+      brandId: 'komkpa_rvk',
+      colors: KOMKPA_RVK_COLORS,
+      font: 'Arial',
+      headingFont: 'Arial',
+    }
+  }
   if (req.template_id === 'rosvodokanal') {
     const baseTheme = req.template_version_id
       ? await getVersionTheme(req.template_version_id)
