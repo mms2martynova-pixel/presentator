@@ -70,17 +70,20 @@ async function loadPublicImage(path) {
 const KOMKPA_ASSET_PATHS = {
   logoVertical: '/assets/komkpa/image2.png',
   logoHorizontal: '/assets/komkpa/image4.png',
+  coverPhoto: '/assets/komkpa/image1.jpeg',
 }
 
 async function enrichBrandTheme(theme) {
   if (theme.brandId === 'komkpa_rvk') {
-    const [logoVertical, logoHorizontal] = await Promise.all(
+    const [logoVertical, logoHorizontal, coverPhoto] = await Promise.all(
       Object.values(KOMKPA_ASSET_PATHS).map(loadPublicImage),
     )
     return {
       ...theme,
       colors: KOMKPA_RVK_COLORS,
-      brandAssets: { logoVertical, logoHorizontal, wave: null },
+      font: theme.font ?? 'Arial',
+      headingFont: theme.headingFont ?? 'Arial',
+      brandAssets: { logoVertical, logoHorizontal, wave: null, coverPhoto, brand: 'komkpa_rvk' },
     }
   }
   if (theme.brandId !== 'rosvodokanal') return theme
@@ -128,12 +131,12 @@ function defineRosvodokanalMasters(pres, theme) {
 }
 
 function defineKomkpaMasters(pres, theme) {
-  const { logoVertical, logoHorizontal } = theme.brandAssets
+  const { logoVertical, logoHorizontal, coverPhoto } = theme.brandAssets
   pres.defineSlideMaster({
     title: 'KomkpaCover',
-    background: { color: theme.colors.dark },
+    background: coverPhoto ? { data: coverPhoto } : { color: theme.colors.light },
     objects: [
-      ...(logoVertical ? [{ image: { data: logoVertical, x: 5.62, y: 1.4, w: 2.1, h: 1.5 } }] : []),
+      ...(logoVertical ? [{ image: { data: logoVertical, x: 10.45, y: 0.2, w: 2.45, h: 1.74 } }] : []),
     ],
   })
   pres.defineSlideMaster({
@@ -302,9 +305,11 @@ export async function buildPptx(title, slides, theme) {
       fontSize: titleFontSize, bold: true, color: c.dark, fontFace: theme.headingFont, align: 'center',
     })
   } else {
+    // КомКпА: титул со светлым фото — тёмный текст, у остальных белый на тёмном фоне
+    const coverColor = theme.brandId === 'komkpa_rvk' ? c.dark : 'FFFFFF'
     titleSlide.addText(title, {
-      x: 0.8, y: 2.5, w: 11.4, h: 1.5,
-      fontSize: titleFontSize, bold: true, color: 'FFFFFF', fontFace: theme.headingFont, align: 'left',
+      x: theme.brandId === 'komkpa_rvk' ? 2.86 : 0.8, y: 2.9, w: 9.6, h: 1.5,
+      fontSize: titleFontSize, bold: true, color: coverColor, fontFace: theme.headingFont, align: 'left',
     })
   }
 

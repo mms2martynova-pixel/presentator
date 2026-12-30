@@ -15,6 +15,7 @@ const BRAND_ASSET_PATHS = {
 const KOMKPA_BRAND_ASSET_PATHS = {
   logoVertical: '/assets/komkpa/image2.png',
   logoHorizontal: '/assets/komkpa/image4.png',
+  coverPhoto: '/assets/komkpa/image1.jpeg',
 }
 
 async function loadImageData(path) {
@@ -34,10 +35,10 @@ async function loadBrandAssets() {
 }
 
 async function loadKomkpaBrandAssets() {
-  const [logoVertical, logoHorizontal] = await Promise.all(
+  const [logoVertical, logoHorizontal, coverPhoto] = await Promise.all(
     Object.values(KOMKPA_BRAND_ASSET_PATHS).map(loadImageData),
   )
-  return { logoVertical, logoHorizontal, wave: null }
+  return { logoVertical, logoHorizontal, wave: null, coverPhoto }
 }
 
 function rgb(arr) {
@@ -66,28 +67,37 @@ function addBackground(doc, theme) {
 
 function addTitleSlide(doc, title, theme, visualAdvisor, brandAssets) {
   const c = theme.colors
-  setFill(doc, visualAdvisor ? [226, 232, 240] : c.dark)
-  doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
-  if (visualAdvisor) {
-    setFill(doc, [203, 213, 225])
-    doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
-    setFill(doc, c.primary)
-    doc.setGState(new doc.GState({ opacity: 0.08 }))
+  const komkpa = !visualAdvisor && brandAssets?.coverPhoto
+  if (komkpa) {
+    doc.addImage(brandAssets.coverPhoto, 'JPEG', 0, 0, SLIDE_W, SLIDE_H)
+    doc.setGState(new doc.GState({ opacity: 0.12 }))
+    setFill(doc, [255, 255, 255])
     doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
     doc.setGState(new doc.GState({ opacity: 1 }))
+  } else {
+    setFill(doc, visualAdvisor ? [226, 232, 240] : c.dark)
+    doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
+    if (visualAdvisor) {
+      setFill(doc, [203, 213, 225])
+      doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
+      setFill(doc, c.primary)
+      doc.setGState(new doc.GState({ opacity: 0.08 }))
+      doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
+      doc.setGState(new doc.GState({ opacity: 1 }))
+    }
   }
 
-  setText(doc, visualAdvisor ? c.dark : [255, 255, 255])
+  setText(doc, komkpa ? c.dark : visualAdvisor ? c.dark : [255, 255, 255])
   doc.setFont(theme.font, 'bold')
   doc.setFontSize(32)
   const lines = doc.splitTextToSize(title, SLIDE_W - 2 * MARGIN)
-  doc.text(lines, visualAdvisor ? SLIDE_W / 2 : MARGIN, 70, visualAdvisor ? { align: 'center' } : undefined)
+  doc.text(lines, komkpa ? 70 : visualAdvisor ? SLIDE_W / 2 : MARGIN, 70, komkpa || visualAdvisor ? { align: komkpa ? 'left' : 'center' } : undefined)
 
   setFill(doc, c.primary)
-  doc.rect(visualAdvisor ? (SLIDE_W - 60) / 2 : MARGIN, 70 + lines.length * 12 + 6, 60, 1.5, 'F')
+  doc.rect(komkpa ? 70 : visualAdvisor ? (SLIDE_W - 60) / 2 : MARGIN, 70 + lines.length * 12 + 6, 60, 1.5, 'F')
   if (brandAssets) {
-    doc.addImage(brandAssets.logoVertical, 'PNG', 129.5, 8, 38, 51)
-    doc.addImage(brandAssets.wave, 'PNG', 0, 127, SLIDE_W, 63)
+    if (brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 129.5, 8, 38, 51)
+    if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 127, SLIDE_W, 63)
   }
 }
 
@@ -103,16 +113,16 @@ function addSlideHeader(doc, spec, theme, brandAssets) {
   setFill(doc, c.primary)
   doc.rect(MARGIN, 18 + lines.length * 9 + 2, 40, 1, 'F')
   if (brandAssets) {
-    doc.addImage(brandAssets.logoHorizontal, 'PNG', 250, 5, 29, 11)
-    doc.addImage(brandAssets.wave, 'PNG', 0, 179, SLIDE_W, 11)
+    if (brandAssets.logoHorizontal) doc.addImage(brandAssets.logoHorizontal, 'PNG', 250, 5, 29, 11)
+    if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 179, SLIDE_W, 11)
   }
 }
 
 function addClosingSlide(doc, theme, brandAssets) {
   addBackground(doc, theme)
   if (brandAssets) {
-    doc.addImage(brandAssets.logoVertical, 'PNG', 130, 28, 37, 49)
-    doc.addImage(brandAssets.wave, 'PNG', 0, 154, SLIDE_W, 36)
+    if (brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 130, 28, 37, 49)
+    if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 154, SLIDE_W, 36)
   }
 }
 

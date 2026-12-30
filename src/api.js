@@ -3,7 +3,7 @@ import { buildOutline } from './lib/content.js'
 import { buildPptx, getThemeByKey, KOMKPA_RVK_COLORS, ROSVODOKANAL_COLORS } from './lib/pptxBuilder.js'
 import { buildPdf } from './lib/pdfBuilder.js'
 import { saveBlob } from './lib/saveBlob.js'
-import { getVersionTheme } from './templatesApi.js'
+import { getVersionTheme, getTemplate } from './templatesApi.js'
 import { parseTemplateFile } from './lib/pptxTemplate.js'
 import { downloadBrandAsset, getBrandProfile, getBrandProfileForTemplate } from './brandProfilesApi.js'
 
@@ -223,6 +223,26 @@ async function resolveTheme(req, visualAdvisor) {
     return { ...baseTheme, brandId: 'rosvodokanal', colors: ROSVODOKANAL_COLORS }
   }
   if (req.template_version_id) {
+    const versionTheme = await getVersionTheme(req.template_version_id)
+    if (req.template_id && /^[0-9a-f-]{36}$/i.test(req.template_id)) {
+      try {
+        const template = await getTemplate(req.template_id)
+        if (template?.brand === 'komkpa_rvk') {
+          return {
+            ...versionTheme,
+            brandId: 'komkpa_rvk',
+            colors: KOMKPA_RVK_COLORS,
+            font: 'Arial',
+            headingFont: 'Arial',
+          }
+        }
+      } catch {
+        // template lookup optional — fall back to the parsed version theme
+      }
+    }
+    return versionTheme
+  }
+  if (req.template_version_id) {
     return getVersionTheme(req.template_version_id)
   }
   return getThemeByKey(visualAdvisor ? 'corporate' : req.template_id || 'default')
@@ -233,7 +253,7 @@ async function resolveBrandProfile(theme, req) {
     let profile = null
     if (theme.brandProfile?.id) {
       profile = await getBrandProfile(theme.brandProfile.id)
-    } else if (req.template_id && req.template_id !== 'rosvodokanal') {
+    } else if (req.template_id && !['rosvodokanal', 'komkpa_rvk'].includes(req.template_id)) {
       profile = await getBrandProfileForTemplate(req.template_id)
     }
     if (!profile) return theme

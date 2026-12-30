@@ -69,8 +69,7 @@ export default function ThemePicker({ value, onChange }) {
               key={template.id}
               className={`palette-card ${active ? 'palette-card-active' : ''}`}
               onClick={() => onChange({
-                templateId: template.brand === 'rosvodokanal' ? 'rosvodokanal' : template.id,
-                templateVersionId: current.id,
+                templateId: template.brand === 'rosvodokanal' ? 'rosvodokanal' : template.id,                templateVersionId: current.id,
               })}
             >
               <div className="palette-swatches">
