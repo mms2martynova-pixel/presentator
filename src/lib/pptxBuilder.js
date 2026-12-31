@@ -251,6 +251,24 @@ function defineProfileMasters(pres, theme) {
 
 export async function buildPptx(title, slides, theme) {
   theme = await enrichBrandTheme(theme)
+  if (theme.brandId === 'komkpa_rvk') {
+    theme = {
+      ...theme,
+      font: 'Arial',
+      headingFont: 'Arial',
+      titleFontSize: 28,
+      headingFontSize: 28,
+      layout: {
+        ...theme.layout,
+        titleX: 0.49,
+        titleY: 0.21,
+        titleW: 10.32,
+        contentX: 0.76,
+        contentY: 1.3,
+        contentW: 11.8,
+      },
+    }
+  }
   const isImportedTemplate = !!(theme.masterImages || theme.masterShapes)
   const visualAdvisor = slides.some((slide) => slide.visualAdvisor)
   const c = theme.colors
@@ -346,11 +364,6 @@ function addPageNumber(slide, number, theme) {
     fontFace: theme.font,
     align: 'right',
   })
-}
-
-function addLogo(slide, theme) {
-  slide.addShape('roundRect', { x: 11.45, y: 0.35, w: 1.15, h: 0.45, rectRadius: 0.06, fill: { color: theme.colors.primary }, line: { color: theme.colors.primary } })
-  slide.addText('AI', { x: 11.45, y: 0.42, w: 1.15, h: 0.2, fontSize: 13, bold: true, color: 'FFFFFF', fontFace: theme.font, align: 'center' })
 }
 
 function addSlide(pres, spec, theme, visualAdvisor = false, pageNumber = 1, headingFontSize = 26, layoutFor = { title: null, content: null, section: null }, brandMasters = null) {
