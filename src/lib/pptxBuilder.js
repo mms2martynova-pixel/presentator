@@ -64,12 +64,13 @@ async function loadPublicImage(path) {
   const bytes = new Uint8Array(await response.arrayBuffer())
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
-  return `data:image/png;base64,${btoa(binary)}`
+  const mime = path.toLowerCase().endsWith('.jpeg') || path.toLowerCase().endsWith('.jpg') ? 'image/jpeg' : 'image/png'
+  return `data:${mime};base64,${btoa(binary)}`
 }
 
 const KOMKPA_ASSET_PATHS = {
   logoVertical: '/assets/komkpa/image2.png',
-  logoHorizontal: '/assets/komkpa/image4.png',
+  logoHorizontal: '/assets/komkpa/image3.png',
   coverPhoto: '/assets/komkpa/image1.jpeg',
 }
 
@@ -134,23 +135,24 @@ function defineKomkpaMasters(pres, theme) {
   const { logoVertical, logoHorizontal, coverPhoto } = theme.brandAssets
   pres.defineSlideMaster({
     title: 'KomkpaCover',
-    background: coverPhoto ? { data: coverPhoto } : { color: theme.colors.light },
+    background: { color: theme.colors.light },
     objects: [
-      ...(logoVertical ? [{ image: { data: logoVertical, x: 10.45, y: 0.2, w: 2.45, h: 1.74 } }] : []),
+      ...(coverPhoto ? [{ image: { data: coverPhoto, x: 0, y: 0, w: 13.333, h: 7.5 } }] : []),
+      ...(logoVertical ? [{ image: { data: logoVertical, x: 10.68, y: -0.39, w: 3.12, h: 2.22 } }] : []),
     ],
   })
   pres.defineSlideMaster({
     title: 'KomkpaContent',
     background: { color: theme.colors.light },
     objects: [
-      ...(logoHorizontal ? [{ image: { data: logoHorizontal, x: 11.5, y: 0.26, w: 1.4, h: 0.6 } }] : []),
+      ...(logoHorizontal ? [{ image: { data: logoHorizontal, x: 11.73, y: -0.12, w: 1.45, h: 1.03 } }] : []),
     ],
   })
   pres.defineSlideMaster({
     title: 'KomkpaClosing',
     background: { color: theme.colors.light },
     objects: [
-      ...(logoVertical ? [{ image: { data: logoVertical, x: 5.72, y: 1.7, w: 1.9, h: 1.35 } }] : []),
+      ...(logoHorizontal ? [{ image: { data: logoHorizontal, x: 11.73, y: -0.12, w: 1.45, h: 1.03 } }] : []),
     ],
   })
   return { cover: 'KomkpaCover', content: 'KomkpaContent', closing: 'KomkpaClosing' }
@@ -305,11 +307,20 @@ export async function buildPptx(title, slides, theme) {
       fontSize: titleFontSize, bold: true, color: c.dark, fontFace: theme.headingFont, align: 'center',
     })
   } else {
-    // КомКпА: титул со светлым фото — тёмный текст, у остальных белый на тёмном фоне
-    const coverColor = theme.brandId === 'komkpa_rvk' ? c.dark : 'FFFFFF'
+    const isKomkpa = theme.brandId === 'komkpa_rvk'
+    const coverColor = isKomkpa ? c.dark : 'FFFFFF'
     titleSlide.addText(title, {
-      x: theme.brandId === 'komkpa_rvk' ? 2.86 : 0.8, y: 2.9, w: 9.6, h: 1.5,
-      fontSize: titleFontSize, bold: true, color: coverColor, fontFace: theme.headingFont, align: 'left',
+      x: isKomkpa ? 2.86 : 0.8,
+      y: isKomkpa ? 3.65 : 2.5,
+      w: isKomkpa ? 7.64 : 11.4,
+      h: isKomkpa ? 1.35 : 1.5,
+      fontSize: isKomkpa ? 28 : titleFontSize,
+      bold: true,
+      color: coverColor,
+      fontFace: theme.headingFont,
+      align: isKomkpa ? 'center' : 'left',
+      valign: 'mid',
+      breakLine: false,
     })
   }
 
@@ -318,15 +329,23 @@ export async function buildPptx(title, slides, theme) {
       x: visualAdvisor ? 5.15 : 0.8, y: 4.1, w: 3, h: 0.06, fill: { color: c.primary },
     })
   }
-  addPageNumber(titleSlide, 1, theme)
-
   slides.forEach((spec, index) => addSlide(pres, spec, theme, visualAdvisor, index + 2, headingFontSize, layoutFor, brandMasters))
 
   return await pres.write({ outputType: 'blob' })
 }
 
 function addPageNumber(slide, number, theme) {
-  slide.addText(String(number), { x: 12.05, y: 7.02, w: 0.45, h: 0.18, fontSize: 10, color: theme.colors.muted, fontFace: theme.font, align: 'right' })
+  const isKomkpa = theme.brandId === 'komkpa_rvk'
+  slide.addText(String(number), {
+    x: isKomkpa ? 12.35 : 12.05,
+    y: isKomkpa ? 7.02 : 7.02,
+    w: isKomkpa ? 0.45 : 0.45,
+    h: 0.18,
+    fontSize: 10,
+    color: isKomkpa ? theme.colors.primary : theme.colors.muted,
+    fontFace: theme.font,
+    align: 'right',
+  })
 }
 
 function addLogo(slide, theme) {
@@ -360,7 +379,11 @@ function addSlide(pres, spec, theme, visualAdvisor = false, pageNumber = 1, head
     lineSpacingMultiple: 1.0,
   })
   slide.addShape('rect', {
-    x: titleX, y: titleY + (layout?.title?.h ?? 0.9) + 0.05, w: 2.5, h: 0.04, fill: { color: c.primary },
+    x: theme.brandId === 'komkpa_rvk' ? 0.49 : titleX,
+    y: theme.brandId === 'komkpa_rvk' ? 0.74 : titleY + (layout?.title?.h ?? 0.9) + 0.05,
+    w: theme.brandId === 'komkpa_rvk' ? 12.35 : 2.5,
+    h: theme.brandId === 'komkpa_rvk' ? 0.02 : 0.04,
+    fill: { color: c.primary },
   })
   addPageNumber(slide, pageNumber, theme)
 

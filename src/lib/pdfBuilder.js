@@ -14,7 +14,7 @@ const BRAND_ASSET_PATHS = {
 }
 const KOMKPA_BRAND_ASSET_PATHS = {
   logoVertical: '/assets/komkpa/image2.png',
-  logoHorizontal: '/assets/komkpa/image4.png',
+  logoHorizontal: '/assets/komkpa/image3.png',
   coverPhoto: '/assets/komkpa/image1.jpeg',
 }
 
@@ -24,7 +24,8 @@ async function loadImageData(path) {
   const bytes = new Uint8Array(await response.arrayBuffer())
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
-  return `data:image/png;base64,${btoa(binary)}`
+  const mime = path.toLowerCase().endsWith('.jpeg') || path.toLowerCase().endsWith('.jpg') ? 'image/jpeg' : 'image/png'
+  return `data:${mime};base64,${btoa(binary)}`
 }
 
 async function loadBrandAssets() {
@@ -67,13 +68,9 @@ function addBackground(doc, theme) {
 
 function addTitleSlide(doc, title, theme, visualAdvisor, brandAssets) {
   const c = theme.colors
-  const komkpa = !visualAdvisor && brandAssets?.coverPhoto
+  const komkpa = !visualAdvisor && theme.brandId === 'komkpa_rvk' && brandAssets?.coverPhoto
   if (komkpa) {
     doc.addImage(brandAssets.coverPhoto, 'JPEG', 0, 0, SLIDE_W, SLIDE_H)
-    doc.setGState(new doc.GState({ opacity: 0.12 }))
-    setFill(doc, [255, 255, 255])
-    doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
-    doc.setGState(new doc.GState({ opacity: 1 }))
   } else {
     setFill(doc, visualAdvisor ? [226, 232, 240] : c.dark)
     doc.rect(0, 0, SLIDE_W, SLIDE_H, 'F')
@@ -89,31 +86,41 @@ function addTitleSlide(doc, title, theme, visualAdvisor, brandAssets) {
 
   setText(doc, komkpa ? c.dark : visualAdvisor ? c.dark : [255, 255, 255])
   doc.setFont(theme.font, 'bold')
-  doc.setFontSize(32)
-  const lines = doc.splitTextToSize(title, SLIDE_W - 2 * MARGIN)
-  doc.text(lines, komkpa ? 70 : visualAdvisor ? SLIDE_W / 2 : MARGIN, 70, komkpa || visualAdvisor ? { align: komkpa ? 'left' : 'center' } : undefined)
+  doc.setFontSize(komkpa ? 28 : 32)
+  const lines = doc.splitTextToSize(title, komkpa ? 170 : SLIDE_W - 2 * MARGIN)
+  const titleX = komkpa ? 149 : visualAdvisor ? SLIDE_W / 2 : MARGIN
+  const titleY = komkpa ? 93 : 70
+  doc.text(lines, titleX, titleY, komkpa || visualAdvisor ? { align: 'center' } : undefined)
 
-  setFill(doc, c.primary)
-  doc.rect(komkpa ? 70 : visualAdvisor ? (SLIDE_W - 60) / 2 : MARGIN, 70 + lines.length * 12 + 6, 60, 1.5, 'F')
+  if (!komkpa) {
+    setFill(doc, c.primary)
+    doc.rect(visualAdvisor ? (SLIDE_W - 60) / 2 : MARGIN, 70 + lines.length * 12 + 6, 60, 1.5, 'F')
+  }
   if (brandAssets) {
-    if (brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 129.5, 8, 38, 51)
+    if (komkpa && brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 238, -10, 69.5, 56.2)
+    else if (brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 129.5, 8, 38, 51)
     if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 127, SLIDE_W, 63)
   }
 }
 
 function addSlideHeader(doc, spec, theme, brandAssets) {
   const c = theme.colors
+  const komkpa = theme.brandId === 'komkpa_rvk'
+  const titleX = komkpa ? 10.9 : MARGIN
+  const titleW = komkpa ? 230 : SLIDE_W - 2 * MARGIN
 
   setText(doc, c.dark)
   doc.setFont(theme.font, 'bold')
   doc.setFontSize(22)
-  const lines = doc.splitTextToSize(spec.title, SLIDE_W - 2 * MARGIN)
-  doc.text(lines, MARGIN, 18)
+  const lines = doc.splitTextToSize(spec.title, titleW)
+  doc.text(lines, titleX, komkpa ? 11 : 18)
 
   setFill(doc, c.primary)
-  doc.rect(MARGIN, 18 + lines.length * 9 + 2, 40, 1, 'F')
+  if (komkpa) doc.rect(10.9, 18.7, 275, 0.7, 'F')
+  else doc.rect(MARGIN, 18 + lines.length * 9 + 2, 40, 1, 'F')
   if (brandAssets) {
-    if (brandAssets.logoHorizontal) doc.addImage(brandAssets.logoHorizontal, 'PNG', 250, 5, 29, 11)
+    if (komkpa && brandAssets.logoHorizontal) doc.addImage(brandAssets.logoHorizontal, 'PNG', 261.3, -3, 32.3, 26.1)
+    else if (brandAssets.logoHorizontal) doc.addImage(brandAssets.logoHorizontal, 'PNG', 250, 5, 29, 11)
     if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 179, SLIDE_W, 11)
   }
 }
@@ -127,10 +134,10 @@ function addClosingSlide(doc, theme, brandAssets) {
 }
 
 function addPageNumber(doc, number, theme) {
-  setText(doc, theme.colors.muted)
+  setText(doc, theme.brandId === 'komkpa_rvk' ? theme.colors.primary : theme.colors.muted)
   doc.setFont(theme.font, 'normal')
   doc.setFontSize(9)
-  doc.text(String(number), SLIDE_W - MARGIN, SLIDE_H - 8, { align: 'right' })
+  doc.text(String(number), theme.brandId === 'komkpa_rvk' ? SLIDE_W - 10.9 : SLIDE_W - MARGIN, SLIDE_H - 8, { align: 'right' })
 }
 
 function drawTextSlide(doc, spec, theme, yStart) {
@@ -367,7 +374,7 @@ function mapProfileAssets(assets) {
 export async function buildPdf(title, slides, presentationTheme) {
   const visualAdvisor = slides.some((slide) => slide.visualAdvisor)
   const colors = Object.fromEntries(Object.entries(presentationTheme.colors).map(([key, hex]) => [key, hexToRgb(hex)]))
-  const theme = { colors, font: 'DejaVuSans' }
+  const theme = { colors, font: 'DejaVuSans', brandId: presentationTheme.brandId }
   const brandAssets = presentationTheme.brandId === 'rosvodokanal'
     ? await loadBrandAssets()
     : presentationTheme.brandId === 'komkpa_rvk'
