@@ -227,7 +227,9 @@ async function resolveTheme(req, visualAdvisor) {
     if (req.template_id && /^[0-9a-f-]{36}$/i.test(req.template_id)) {
       try {
         const template = await getTemplate(req.template_id)
-        if (template?.brand === 'komkpa_rvk') {
+        const isKomkpaTemplate = template?.brand === 'komkpa_rvk'
+          || /комкпа.*ик.*рвк/i.test(template?.name ?? '')
+        if (isKomkpaTemplate) {
           return {
             ...versionTheme,
             brandId: 'komkpa_rvk',

@@ -317,7 +317,7 @@ export async function buildPptx(title, slides, theme) {
     titleSlide.addShape('rect', {
       x: cover?.x ?? theme.layout.titleX, y: (cover?.y ?? 2.0) + (cover?.h ?? 1.5) + 0.15, w: 2.5, h: 0.06, fill: { color: c.primary },
     })
-  } else if (visualAdvisor) {
+  } else if (visualAdvisor && !brandMasters) {
     titleSlide.addShape('rect', { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: 'E2E8F0' }, line: { color: 'E2E8F0' } })
     titleSlide.addShape('rect', { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: c.primary, transparency: 88 }, line: { color: c.primary, transparency: 100 } })
     titleSlide.addText(title, {
@@ -400,7 +400,7 @@ function addSlide(pres, spec, theme, visualAdvisor = false, pageNumber = 1, head
 
   if (!brandMasters && isImportedTemplate && (theme.masterShapes?.length || theme.masterImages?.length || layoutImages.length)) {
     applyMasterElements(slide, theme, layoutImages)
-  } else if (visualAdvisor) {
+  } else if (visualAdvisor && !brandMasters) {
     slide.background = { color: 'E2E8F0' }
     slide.addShape('rect', { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: theme.colors.primary, transparency: 92 }, line: { color: theme.colors.primary, transparency: 100 } })
   }

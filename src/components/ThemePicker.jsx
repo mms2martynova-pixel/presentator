@@ -62,6 +62,7 @@ export default function ThemePicker({ value, onChange }) {
         {templates.map((template) => {
           const { current } = template
           const { colors } = current.theme
+          const isKomkpa = template.brand === 'komkpa_rvk' || /комкпа.*ик.*рвк/i.test(template.name ?? '')
           const active = value.templateVersionId === current.id
           return (
             <button
@@ -69,7 +70,8 @@ export default function ThemePicker({ value, onChange }) {
               key={template.id}
               className={`palette-card ${active ? 'palette-card-active' : ''}`}
               onClick={() => onChange({
-                templateId: template.brand === 'rosvodokanal' ? 'rosvodokanal' : template.id,                templateVersionId: current.id,
+                templateId: template.brand === 'rosvodokanal' ? 'rosvodokanal' : isKomkpa ? 'komkpa_rvk' : template.id,
+                templateVersionId: current.id,
               })}
             >
               <div className="palette-swatches">
