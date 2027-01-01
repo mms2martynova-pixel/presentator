@@ -87,10 +87,21 @@ function addTitleSlide(doc, title, theme, visualAdvisor, brandAssets) {
   setText(doc, komkpa ? c.dark : visualAdvisor ? c.dark : [255, 255, 255])
   doc.setFont(theme.font, 'bold')
   doc.setFontSize(komkpa ? 28 : 32)
-  const lines = doc.splitTextToSize(title, komkpa ? 170 : SLIDE_W - 2 * MARGIN)
-  const titleX = komkpa ? 149 : visualAdvisor ? SLIDE_W / 2 : MARGIN
+  const lines = doc.splitTextToSize(title, komkpa ? 247 : SLIDE_W - 2 * MARGIN)
+  const titleX = komkpa ? 148.5 : visualAdvisor ? SLIDE_W / 2 : MARGIN
   const titleY = komkpa ? 93 : 70
   doc.text(lines, titleX, titleY, komkpa || visualAdvisor ? { align: 'center' } : undefined)
+
+  if (komkpa) {
+    doc.setFont('DejaVuSans', 'normal')
+    doc.setFontSize(18)
+    setText(doc, [102, 102, 102])
+    doc.text('В.А. Коваленко – руководитель проекта', 148.5, 132, { align: 'center' })
+    doc.setFontSize(14)
+    setText(doc, [36, 57, 112])
+    doc.text('www.rosvodokanal.ru', 10.9, 174)
+    doc.text(formatPresentationDate(), 286.1, 178, { align: 'right' })
+  }
 
   if (!komkpa) {
     setFill(doc, c.primary)
@@ -131,6 +142,13 @@ function addClosingSlide(doc, theme, brandAssets) {
     if (brandAssets.logoVertical) doc.addImage(brandAssets.logoVertical, 'PNG', 130, 28, 37, 49)
     if (brandAssets.wave) doc.addImage(brandAssets.wave, 'PNG', 0, 154, SLIDE_W, 36)
   }
+}
+
+function formatPresentationDate() {
+  const date = new Date()
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${day}.${month}.${date.getFullYear()}`
 }
 
 function addPageNumber(doc, number, theme) {

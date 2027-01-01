@@ -328,18 +328,32 @@ export async function buildPptx(title, slides, theme) {
     const isKomkpa = theme.brandId === 'komkpa_rvk'
     const coverColor = isKomkpa ? c.dark : 'FFFFFF'
     titleSlide.addText(title, {
-      x: isKomkpa ? 2.86 : 0.8,
+      x: isKomkpa ? 0.956 : 0.8,
       y: isKomkpa ? 3.65 : 2.5,
-      w: isKomkpa ? 7.64 : 11.4,
-      h: isKomkpa ? 1.35 : 1.5,
+      w: isKomkpa ? 11.078 : 11.4,
+      h: isKomkpa ? 1.14 : 1.5,
       fontSize: isKomkpa ? 28 : titleFontSize,
       bold: true,
-      color: coverColor,
+      color: isKomkpa ? c.primary : coverColor,
       fontFace: theme.headingFont,
       align: isKomkpa ? 'center' : 'left',
       valign: 'mid',
       breakLine: false,
     })
+    if (isKomkpa) {
+      titleSlide.addText('В.А. Коваленко – руководитель проекта', {
+        x: 2.861, y: 5.243, w: 7.639, h: 0.484,
+        fontSize: 18, color: '666666', fontFace: 'Tahoma', align: 'center', valign: 'mid',
+      })
+      titleSlide.addText('www.rosvodokanal.ru', {
+        x: 0.479, y: 6.65, w: 2.11, h: 0.32,
+        fontSize: 14, color: c.dark, fontFace: 'Arial',
+      })
+      titleSlide.addText(formatPresentationDate(), {
+        x: 11.83, y: 6.82, w: 1.02, h: 0.3,
+        fontSize: 14, color: c.dark, fontFace: 'Arial', align: 'right',
+      })
+    }
   }
 
   if (!brandMasters && (!isImportedTemplate || (!theme.masterShapes?.length && !theme.masterImages?.length))) {
@@ -350,6 +364,13 @@ export async function buildPptx(title, slides, theme) {
   slides.forEach((spec, index) => addSlide(pres, spec, theme, visualAdvisor, index + 2, headingFontSize, layoutFor, brandMasters))
 
   return await pres.write({ outputType: 'blob' })
+}
+
+function formatPresentationDate() {
+  const date = new Date()
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${day}.${month}.${date.getFullYear()}`
 }
 
 function addPageNumber(slide, number, theme) {
