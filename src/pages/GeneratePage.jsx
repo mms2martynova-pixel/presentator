@@ -26,6 +26,41 @@ const INITIAL_FORM = {
 
 const CHART_KINDS = new Set(['bar', 'column', 'line', 'pie'])
 
+const TEST_PRESENTATION_TEXT = `Жизненный цикл генерации
+Запрос: Пользователь отправляет описание и ID шаблона.
+LLM: Генерирует структуру (план) и тексты слайдов.
+AI Advisor: Предлагает тип визуализации для каждого блока.
+Генератор: Рендерит PPTX на основе шаблона.
+Конвертер: LibreOffice превращает PPTX в PDF.
+Хранение: Файл сохраняется в MinIO, статус пишется в БД.
+Кейс 1: Автоматическое распределение контента
+Входные данные: Текстовый документ на 5000 слов (отчет за квартал).
+Решение: Система автоматически разбивает на смысловые блоки.
+Результат: Презентация из 18 слайдов, где каждый слайд содержит только ключевые тезисы.
+Пример данных: Фрагмент текста: «Выручка выросла на 15%... Основные драйверы роста... Риски на следующий квартал...»
+Кейс 2: Подбор визуализации (AI Visual Advisor)
+Вход: Сырые данные о продажах по месяцам (CSV).
+Анализ: AI Advisor видит временной ряд.
+Рекомендация: Линейный график (динамика) + Столбчатая диаграмма (абсолютные значения).
+Данные: Январь: 100, Февраль: 120, Март: 90, Апрель: 150.
+Интеграция с внешними ИИ-агентами (MCP)
+Протокол: MCP over Streamable HTTP.
+Агент получает доступ к инструменту generate_presentation.
+Сценарий: Агент анализирует Slack-переписку → формирует резюме → вызывает «Презентатор» для создания отчета.
+Работа с корпоративными шаблонами
+Загрузка пользовательских PPTX шаблонов.
+Версионирование: история изменений стилей.
+Автоматическое применение: цвета, шрифты, логотипы подтягиваются из мастер-слайда.
+Метрики эффективности
+⚡ Скорость: Генерация 15 слайдов занимает ~2 минуты (против 2–3 часов вручную).
+📐 Качество: 100% соответствие корпоративному стилю.
+🤖 Масштабируемость: Поддержка одновременной обработки 50+ задач через очередь Redis.
+План развития (Roadmap)
+Q1: Внедрение RAG для поиска данных внутри презентации перед генерацией.
+Q2: Поддержка анимации и переходов (ограничено форматом PPTX).
+Q3: Интеграция с BI-системами (PowerBI, Tableau) для выгрузки графиков.
+Q4: Обучение модели на корпоративных данных для улучшения промптов.`
+
 function validateChart(slideNumber, chart) {
   if (!chart || typeof chart !== 'object' || Array.isArray(chart)) {
     return `Слайд ${slideNumber}: поле chart должно быть объектом`
@@ -115,6 +150,15 @@ export default function GeneratePage() {
   const update = (field) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
     setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  const insertTestPresentation = () => {
+    setForm((current) => ({
+      ...current,
+      text: TEST_PRESENTATION_TEXT,
+      slidesJson: '',
+      deckMode: false,
+    }))
   }
 
   const maxSlides = form.fastMode ? FAST_MODE_MAX_SLIDES : 40
@@ -249,8 +293,13 @@ export default function GeneratePage() {
           <input className="input" value={form.title} onChange={update('title')} maxLength={200} required />
         </label>
 
-        <label className="field">
-          <span className="label">Описание или структура содержания</span>
+        <div className="field">
+          <div className="actions">
+            <span className="label">Описание или структура содержания</span>
+            <button type="button" className="btn btn-secondary btn-small" onClick={insertTestPresentation}>
+              Вставить тестовую презентацию
+            </button>
+          </div>
           <textarea
             className="input textarea"
             rows={8}
@@ -258,7 +307,7 @@ export default function GeneratePage() {
             onChange={update('text')}
             placeholder={'Каждый блок с новой строки. Заголовок слайда можно начать с #.\n\n# Итоги квартала\n- Выручка выросла на 12%\n- Открыто два новых офиса'}
           />
-        </label>
+        </div>
 
         <div className="grid-2">
           <label className="field">
