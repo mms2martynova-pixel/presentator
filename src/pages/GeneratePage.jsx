@@ -147,6 +147,11 @@ function deckPreviewOutline(raw) {
   })
 }
 
+const TEST_STRUCTURED_SLIDES = [
+  { title: 'Показатели по регионам', type: 'table', table: { headers: ['Регион', 'Абоненты', 'Объём, тыс. м³'], rows: [['Тверь', '128 000', '340'], ['Ростов', '96 500', '280']] } },
+  { title: 'Динамика обслуживания', type: 'chart', chart: { kind: 'bar', categories: ['2023', '2024', '2025'], series: [{ name: 'Заявки', values: [120, 145, 160] }, { name: 'Выполнено', values: [110, 138, 155] }] } },
+]
+
 export default function GeneratePage() {
   const navigate = useNavigate()
   const [form, setForm] = useState(INITIAL_FORM)
@@ -163,6 +168,15 @@ export default function GeneratePage() {
       ...current,
       text: TEST_PRESENTATION_TEXT,
       slidesJson: '',
+      deckMode: false,
+    }))
+  }
+
+  const insertTestStructuredSlides = () => {
+    setForm((current) => ({
+      ...current,
+      text: '',
+      slidesJson: JSON.stringify(TEST_STRUCTURED_SLIDES, null, 2),
       deckMode: false,
     }))
   }
@@ -417,7 +431,13 @@ export default function GeneratePage() {
 
         <details className="details">
           <summary>Структурированные данные (для опытных пользователей)</summary>
-          <label className="field">
+          <div className="field">
+            <div className="actions">
+              <span className="label">Список слайдов в формате JSON</span>
+              <button type="button" className="btn btn-secondary btn-small" onClick={insertTestStructuredSlides}>
+                Вставить тестовую презентацию
+              </button>
+            </div>
             <span className="hint">
               {'Список слайдов в формате JSON, например: [{"title": "Продажи", "chart": {"categories": ["2023", "2024"], "series": [{"name": "Выручка", "values": [10, 12]}]}}]'}
             </span>
@@ -427,7 +447,7 @@ export default function GeneratePage() {
               value={form.slidesJson}
               onChange={update('slidesJson')}
             />
-          </label>
+          </div>
         </details>
 
         {advisorPreview && (
