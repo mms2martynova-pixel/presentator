@@ -1,5 +1,6 @@
 const configuredMock = String(import.meta.env.VITE_MOCK_API || import.meta.env.MOCK_API || '').toLowerCase() === 'true'
-export const isMockApi = configuredMock || !import.meta.env.VITE_SUPABASE_URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.API_BASE_URL || ''
+export const isMockApi = configuredMock || Boolean(API_BASE_URL) || !import.meta.env.VITE_SUPABASE_URL
 
 const memoryPresentations = new Map()
 const memoryTemplates = [
@@ -8,8 +9,12 @@ const memoryTemplates = [
   { id: 'komkpa_rvk', name: 'КомКпА ИК РВК', brand: 'komkpa_rvk' },
 ]
 
+function createdAtOf(item) {
+  return item.createdAt ?? (Date.parse(item.created_at ?? '') || Date.now())
+}
+
 function statusOf(item) {
-  const elapsed = Date.now() - item.createdAt
+  const elapsed = Date.now() - createdAtOf(item)
   if (elapsed >= 1400) return { status: 'completed', progress: 100 }
   if (elapsed >= 400) return { status: 'processing', progress: 60 }
   return { status: 'queued', progress: 0 }
@@ -29,7 +34,7 @@ function mapPresentation(item) {
     outline: item.outline,
     has_pptx: state.status === 'completed',
     has_pdf: state.status === 'completed' && item.want_pdf,
-    created_at: new Date(item.createdAt).toISOString(),
+    created_at: new Date(createdAtOf(item)).toISOString(),
     updated_at: new Date().toISOString(),
     _pptx_key: state.status === 'completed' ? `mock/${item.id}.pptx` : null,
     _pdf_key: state.status === 'completed' && item.want_pdf ? `mock/${item.id}.pdf` : null,
@@ -53,7 +58,7 @@ function memoryCreate(body) {
 }
 
 async function requestJson(path, options = {}) {
-  const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } })
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } })
   if (!response.ok) throw new Error(`Mock API: ${response.status}`)
   return response.json()
 }
